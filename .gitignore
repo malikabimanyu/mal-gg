@@ -52,3 +52,7 @@ next-env.d.ts
 # Brainrot Surfers — model GLB mentah dari Sketchfab (CC-BY); versi web dioptimasi oleh
 # scripts/brainrotsurfers-assets.mjs ke public/brainrotsurfers/models/.
 /SUBWAY SURVERS KW/
+
+# Motion — video mentah (+ .web-cache.json); versi web dibuat oleh
+# scripts/motion-assets.mjs ke public/motion/ dan src/motion/lib/clips.json.
+/porto motion/

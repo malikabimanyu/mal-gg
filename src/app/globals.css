@@ -732,3 +732,122 @@ body {
     transition: none;
   }
 }
+
+/* ==========================================================================
+   Motion (/motion) — a wall of Mal's interaction and motion videos. Styled after the
+   gallery column of firmanjp-portfolio.vercel.app (white surface, 10px cards with a
+   hairline ring and a soft drop, 18px gaps, a progressive blur where the cards leave the
+   screen) with the bio column dropped and the grid centred.
+   Everything is prefixed `mo-` and base styles are scoped to `.mo-root`; don't use these
+   outside /motion, and don't use site/Bretford/YC/fp/br/kt tokens inside it — including
+   `text-base`, which this repo maps to a Bretford colour (use `text-[1rem]`).
+   ========================================================================== */
+:root {
+  --mo-page: #ffffff;
+  --mo-ink: #1b1b1b;
+  /* Card: 0.5px ring + a 1px soft drop, exactly the reference's --shadow-card */
+  --mo-card-shadow: 0 0 0 0.5px #0000001f, 0 1px 3px 0 #0000000d;
+  --mo-card-shadow-hover: 0 0 0 0.5px #00000029, 0 10px 28px -10px #00000033;
+  /* Pause/Play pill floating over the wall */
+  --mo-pill-shadow: 0 12px 32px -12px #00000073, inset 0 0 0 0.5px #ffffff26;
+}
+
+@theme inline {
+  --color-mo-page: var(--mo-page);
+  --color-mo-ink: var(--mo-ink);
+  --shadow-mo-card: var(--mo-card-shadow);
+  --shadow-mo-card-hover: var(--mo-card-shadow-hover);
+  --shadow-mo-pill: var(--mo-pill-shadow);
+  --radius-mo-card: 10px;
+  --font-mo-sans: var(--font-mo-geist), ui-sans-serif, system-ui, sans-serif;
+}
+
+/* Base styles — scoped, never on body. */
+.mo-root {
+  min-height: 100svh;
+  background: var(--mo-page);
+  color: var(--mo-ink);
+  font-family: var(--font-mo-geist), ui-sans-serif, system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Two columns from 768px, and on landscape phones from 576px (a full-width 4:3 card would be
+   taller than the screen). Must match TWO_COLUMNS in components/motion-gallery.tsx. */
+@custom-variant mo-two {
+  @media (min-width: 48rem), (orientation: landscape) and (min-width: 36rem) {
+    @slot;
+  }
+}
+
+/* The moving wall is a fixed, non-scrolling surface: no rubber-band on trackpads and phones. */
+html:has(.mo-root [data-motion-gallery]) {
+  overscroll-behavior: none;
+}
+.mo-root [data-motion-gallery] {
+  /* Clipped, never scrolled: find-in-page or assistive tech scrolling it would throw the
+     loop off its wrap point. `hidden` first for engines without `clip`. */
+  overflow: hidden;
+  overflow: clip;
+  /* A finger held on a card stops the wall to watch it; no iOS image callout over it. */
+  -webkit-touch-callout: none;
+}
+
+/* Progressive blur where cards slide off the top and bottom of the screen
+   (components/motion-gallery.tsx): four backdrop blurs of growing strength, each masked to a
+   band closer to the edge, under a fade to the page colour — the reference's .edge-blur. */
+.mo-root .mo-edge {
+  --mo-edge-h: 56px;
+  --mo-edge-blur: 12px;
+  position: fixed;
+  inset-inline: 0;
+  z-index: 10;
+  height: var(--mo-edge-h);
+  pointer-events: none;
+}
+.mo-root .mo-edge-top {
+  --mo-edge-dir: to top;
+  top: 0;
+}
+.mo-root .mo-edge-bottom {
+  --mo-edge-dir: to bottom;
+  bottom: 0;
+}
+.mo-root .mo-edge > *,
+.mo-root .mo-edge::after {
+  position: absolute;
+  inset: 0;
+}
+.mo-root .mo-edge > :nth-child(1) {
+  -webkit-backdrop-filter: blur(calc(var(--mo-edge-blur) / 8));
+  backdrop-filter: blur(calc(var(--mo-edge-blur) / 8));
+  mask-image: linear-gradient(var(--mo-edge-dir), transparent 0%, #000 25%, #000 50%, transparent 75%);
+}
+.mo-root .mo-edge > :nth-child(2) {
+  -webkit-backdrop-filter: blur(calc(var(--mo-edge-blur) / 4));
+  backdrop-filter: blur(calc(var(--mo-edge-blur) / 4));
+  mask-image: linear-gradient(var(--mo-edge-dir), transparent 25%, #000 50%, #000 75%, transparent 100%);
+}
+.mo-root .mo-edge > :nth-child(3) {
+  -webkit-backdrop-filter: blur(calc(var(--mo-edge-blur) / 2));
+  backdrop-filter: blur(calc(var(--mo-edge-blur) / 2));
+  mask-image: linear-gradient(var(--mo-edge-dir), transparent 50%, #000 75%);
+}
+.mo-root .mo-edge > :nth-child(4) {
+  -webkit-backdrop-filter: blur(var(--mo-edge-blur));
+  backdrop-filter: blur(var(--mo-edge-blur));
+  mask-image: linear-gradient(var(--mo-edge-dir), transparent 75%, #000 100%);
+}
+.mo-root .mo-edge::after {
+  content: "";
+  background-image: linear-gradient(var(--mo-edge-dir), transparent, var(--mo-page));
+}
+@supports not ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+  .mo-root .mo-edge > * {
+    display: none;
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .mo-root .mo-edge > * {
+    display: none;
+  }
+}
