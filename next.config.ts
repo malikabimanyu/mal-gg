@@ -7,6 +7,11 @@ const nextConfig: NextConfig = {
   outputFileTracingIncludes: {
     "/yc": ["./data/yc.db"],
     "/yc/api/**": ["./data/yc.db"],
+    // /portpro: the encrypted page and the font of its password screen (src/portpro/README.md).
+    "/portpro": ["./data/portpro.enc", "./data/portpro-gate.woff2"],
+  },
+  async redirects() {
+    return [{ source: "/port-pro", destination: "/portpro", permanent: false }];
   },
   async headers() {
     return [
