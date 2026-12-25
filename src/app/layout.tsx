@@ -38,9 +38,9 @@ export default function RootLayout({
           <style>{`[data-reveal]{opacity:1 !important}`}</style>
         </noscript>
       </body>
-      {/* Google Analytics — satu-satunya root layout, jadi mencakup mal.gg,
-          /bretford/library, dan /yc sekaligus. Komponen resmi Next memuat
-          gtag.js setelah hidrasi supaya tidak mendahului render halaman. */}
+      {/* Google Analytics — satu-satunya root layout, jadi mencakup halaman
+          utama dan /motion sekaligus. Komponen resmi Next memuat gtag.js
+          setelah hidrasi supaya tidak mendahului render halaman. */}
       <GoogleAnalytics gaId="G-Q9W67EZTF7" />
     </html>
   );

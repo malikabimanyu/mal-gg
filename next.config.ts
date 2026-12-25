@@ -1,18 +1,6 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  // /yc reads a packed SQLite file through better-sqlite3 (a native addon): keep it out of
-  // the bundler and make sure the database ships with the serverless functions.
-  serverExternalPackages: ["better-sqlite3"],
-  outputFileTracingIncludes: {
-    "/yc": ["./data/yc.db"],
-    "/yc/api/**": ["./data/yc.db"],
-    // /portpro: the encrypted page and the font of its password screen (src/portpro/README.md).
-    "/portpro": ["./data/portpro.enc", "./data/portpro-gate.woff2"],
-  },
-  async redirects() {
-    return [{ source: "/port-pro", destination: "/portpro", permanent: false }];
-  },
   async headers() {
     return [
       {
