@@ -21,12 +21,23 @@ src/
   app/motion/  galeri video motion (route + layout Geist)
   motion/      dinding video yang jalan sendiri + registry klip (clips.json hasil skrip)
 scripts/       motion-assets.mjs — video mentah (porto motion/) → public/motion/ (MP4 960px + poster) + src/motion/lib/clips.json
+               cloudflare-build.mjs — out/ + worker/ → .cloudflare/output (untuk cf deploy)
+worker/        Worker Cloudflare: byte range untuk video /motion (Safari)
 public/        logos · cards · icons · profile · audio · motion/ (video + poster, nama file ber-hash)
 ```
 
 Semua teks, tautan, dan daftar logo ada di `src/lib/site.ts` — ubah di situ, bukan di komponen.
 
 Warna, bayangan, dan font didefinisikan sebagai token di `src/app/globals.css`.
+
+## Deploy
+
+Di-host di Cloudflare (Worker `mal-gg`) sebagai static export:
+
+```bash
+npx cf auth login   # sekali saja
+npm run deploy
+```
 
 ## Catatan
 

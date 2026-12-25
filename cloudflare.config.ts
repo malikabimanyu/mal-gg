@@ -1,16 +1,26 @@
-import { defineConfig } from "cf/config";
+import { bindings, defineConfig } from "cf/config";
 
-// mal.gg on Cloudflare: an assets-only Worker. `npm run deploy` builds the static export
-// (next build -> out/) and uploads it with `cf deploy ./out`; there is no server code.
+// mal.gg on Cloudflare: the static export (out/) served as static assets, plus one small Worker
+// (worker/index.js) that only answers byte-range requests for /motion's videos.
+//
+// Deploy with `npm run deploy`: next build -> scripts/cloudflare-build.mjs (writes the Build
+// Output to .cloudflare/output) -> `cf deploy --prebuilt`. Plain `cf deploy ./out` refuses this
+// config because it has an entrypoint, and `cf deploy` alone can't build a Next.js project.
 export default defineConfig({
   worker: {
     name: "mal-gg",
     compatibilityDate: "2026-12-25",
+    entrypoint: "./worker/index.js",
+    env: {
+      ASSETS: bindings.assets(),
+    },
     assets: {
       // /motion is exported as motion.html; serve it at /motion and redirect /motion/ there.
       htmlHandling: "auto-trailing-slash",
       // Unknown paths get Next's exported 404.html with a real 404 status.
       notFoundHandling: "404-page",
+      // Static assets ignore Range headers, which Safari needs to play video.
+      runWorkerFirst: ["/motion/videos/*"],
     },
   },
 });

@@ -3,6 +3,8 @@
 # /motion's videos and posters carry a content hash in their file names
 # (scripts/motion-assets.mjs), so browsers and the CDN can keep them for good: the wall drops a
 # video's buffer when it scrolls away and fetches it again on its next lap.
+# Videos are answered by worker/index.js (byte ranges for Safari), which sets the same header;
+# the rule stays here so they keep it if they're ever served as plain assets again.
 /motion/videos/*
   Cache-Control: public, max-age=31536000, immutable
 /motion/posters/*

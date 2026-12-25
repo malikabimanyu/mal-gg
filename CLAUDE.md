@@ -1,5 +1,13 @@
 @AGENTS.md
 
+# Hosting (Cloudflare)
+
+Situs di-host di Cloudflare sebagai Worker `mal-gg`, bukan Vercel. Semua route statis, jadi `next.config.ts` memakai `output: "export"` (hasilnya `out/`) dan `images.unoptimized` (gak ada image optimizer: gambar di `public/` sudah diperkecil sendiri, mis. `profile/avatar.webp` = 3× ukuran tampil). Jangan tambah fitur yang butuh server Next (route handler dinamis, `headers()`/`redirects()` di config, ISR, middleware); header respons ada di `public/_headers`.
+
+- **Deploy**: `npm run deploy` = `next build` → `node scripts/cloudflare-build.mjs` (menyusun Build Output di `.cloudflare/output`: `out/` sebagai aset + Worker) → `cf deploy --prebuilt`. Butuh login sekali: `npx cf auth login`. `cf deploy ./out` sengaja ditolak karena config punya entrypoint.
+- **Worker** `worker/index.js`: cuma melayani `/motion/videos/*` (`assets.runWorkerFirst` di `cloudflare.config.ts`). Static assets Cloudflare mengabaikan header `Range`, padahal Safari butuh `206` untuk memutar video; Worker memotong byte-nya sendiri. Aset yang diterima Worker gak membawa `Content-Length`, jadi skrip build menanam ukuran tiap video ke placeholder `/* @video-sizes */ {}`. Edge Cloudflare membuang `Range: bytes=0-`, jadi permintaan itu dapat `200` (normal).
+- **Cek setelah deploy**: `curl -sI -H "Range: bytes=0-1" https://<host>/motion/videos/<file>` harus `206` dengan `content-range`.
+
 # Motion gallery (`/motion`)
 
 Sub-app keenam: dinding video interaction/motion buatan Mal. Layout meniru kolom galeri firmanjp-portfolio.vercel.app, dengan kolom bio kiri dibuang dan grid dipindah ke tengah: max 1076px, gap 18px, kartu radius 10px dengan ring hairline. Mulai 768px ada 2 kolom (±505px); HP landscape mulai 576px juga 2 kolom, dan lebar frame dibatasi tinggi layar supaya kartu 4:3 muat di antara fade. Di bawah itu 1 kolom. Breakpoint ini adalah varian `mo-two` di globals.css dan harus sama dengan `TWO_COLUMNS` di komponen. Route di `src/app/motion/` (layout = metadata + Geist; page = `MotionGallery`), kode di `src/motion/` (`components/motion-gallery.tsx`, `lib/`), aset di `public/motion/` (`videos/`, `posters/`).
@@ -13,7 +21,7 @@ Sub-app keenam: dinding video interaction/motion buatan Mal. Layout meniru kolom
     - `src/motion/lib/clips.json` (jangan diedit tangan).
   - Klip yang sumber dan setting encode-nya gak berubah di-skip (`porto motion/.web-cache.json`).
   - File lama baru dihapus setelah `clips.json` ditulis, jadi run yang gagal di tengah gak pernah bikin registry nunjuk ke file yang udah hilang.
-  - `next.config.ts` menyajikan nama ber-hash `/motion/videos|posters/<n>.<hash>.*` dengan `Cache-Control: immutable`.
+  - Nama ber-hash `/motion/videos|posters/<n>.<hash>.*` disajikan dengan `Cache-Control: immutable` (`public/_headers` untuk poster, `worker/index.js` untuk video).
   - Nambah atau ganti video: taruh filenya di folder itu, lalu jalankan skrip.
 - **Gerak**:
   - Tiap kolom loop vertikal tanpa ujung: kartu dirender dua kali, track di-translate modulo tinggi satu set. Salinan kedua `aria-hidden` dan gak bisa difokus.
