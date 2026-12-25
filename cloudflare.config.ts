@@ -11,6 +11,14 @@ export default defineConfig({
     name: "mal-gg",
     compatibilityDate: "2026-12-25",
     entrypoint: "./worker/index.js",
+    // www is canonical (the GA stream is set up for it). The apex mal.gg has no Worker: a zone
+    // Redirect Rule sends it to https://www.mal.gg with path and query intact.
+    domains: ["www.mal.gg"],
+    // No public copy on *.workers.dev, and no public per-version preview URLs either.
+    workersDev: false,
+    previewUrls: false,
+    // Request logs in the dashboard (Workers & Pages > mal-gg > Logs), for video errors.
+    observability: { enabled: true },
     env: {
       ASSETS: bindings.assets(),
     },

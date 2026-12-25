@@ -5,6 +5,10 @@
 # video's buffer when it scrolls away and fetches it again on its next lap.
 # Videos are answered by worker/index.js (byte ranges for Safari), which sets the same header;
 # the rule stays here so they keep it if they're ever served as plain assets again.
+# Next's build output: every file under /_next/static has a content hash or the build id in its
+# path, so it never changes in place (Vercel served these the same way).
+/_next/static/*
+  Cache-Control: public, max-age=31536000, immutable
 /motion/videos/*
   Cache-Control: public, max-age=31536000, immutable
 /motion/posters/*

@@ -6,7 +6,10 @@ Situs di-host di Cloudflare sebagai Worker `mal-gg`, bukan Vercel. Semua route s
 
 - **Deploy**: `npm run deploy` = `next build` → `node scripts/cloudflare-build.mjs` (menyusun Build Output di `.cloudflare/output`: `out/` sebagai aset + Worker) → `cf deploy --prebuilt`. Butuh login sekali: `npx cf auth login`. `cf deploy ./out` sengaja ditolak karena config punya entrypoint.
 - **Worker** `worker/index.js`: cuma melayani `/motion/videos/*` (`assets.runWorkerFirst` di `cloudflare.config.ts`). Static assets Cloudflare mengabaikan header `Range`, padahal Safari butuh `206` untuk memutar video; Worker memotong byte-nya sendiri. Aset yang diterima Worker gak membawa `Content-Length`, jadi skrip build menanam ukuran tiap video ke placeholder `/* @video-sizes */ {}`. Edge Cloudflare membuang `Range: bytes=0-`, jadi permintaan itu dapat `200` (normal).
-- **Cek setelah deploy**: `curl -sI -H "Range: bytes=0-1" https://<host>/motion/videos/<file>` harus `206` dengan `content-range`.
+- **Domain**: `www.mal.gg` = Custom Domain Worker (`worker.domains` di `cloudflare.config.ts`; `cf deploy` yang membuat record DNS-nya), `workersDev: false`. Apex `mal.gg` = record A proxied ke `192.0.2.0` (placeholder, gak pernah dihubungi) + Redirect Rule zona (fase `http_request_dynamic_redirect`) → `https://www.mal.gg` + path, query ikut, `308`. www kanonis karena stream GA-nya untuk www.
+- **Setelan zona** (di luar repo, ubah lewat `npx cf zones settings edit <id> -z mal.gg --body '{"value":…}'`): `always_use_https` on, HSTS `max-age=63072000` tanpa subdomain/preload (sama dengan Vercel dulu), `min_tls_version` 1.2, `browser_cache_ttl` 0 = ikut `Cache-Control` dari aset (bawaan 4 jam bikin HTML basi di browser setelah deploy).
+- **Cek setelah deploy** (pakai GET, bukan `curl -I`: HEAD gak punya body, jadi Worker menjawab `200`): `curl -s -o /dev/null -D - -H "Range: bytes=0-1" https://www.mal.gg/motion/videos/<file>` harus `206` dengan `content-range: bytes 0-1/<ukuran>`.
+- **Kuota**: tiap request video memanggil Worker, dan paket Free = 100 ribu request/hari untuk **semua** Worker di akun (reset 07.00 WIB). Kalau habis, video dapat `429` sampai reset (halaman & poster tetap jalan). Jalan keluar kalau sering kena: Workers Paid, atau video dipindah ke R2 (Range native, tanpa Worker).
 
 # Motion gallery (`/motion`)
 
