@@ -14,6 +14,8 @@ const eslintConfig = defineConfig([
     "next-env.d.ts",
     // Build Output that `cf deploy` writes before uploading.
     ".cloudflare/**",
+    // Claude Code's own files (e.g. installed skills): not part of the site.
+    ".claude/**",
   ]),
 ]);
 
