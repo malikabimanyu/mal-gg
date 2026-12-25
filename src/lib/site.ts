@@ -1,5 +1,7 @@
 export const site = {
   name: "Mal",
+  /** Origin kanonis (www, bukan apex: apex di-redirect 308 ke sini). */
+  url: "https://www.mal.gg",
   title: "Mal — Lead Project Designer",
   description:
     "Lead project designer at Keitoto, a design and development studio I co-founded. Building an AI trading bot on the side.",

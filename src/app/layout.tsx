@@ -18,6 +18,10 @@ const gasoek = Gasoek_One({
 });
 
 export const metadata: Metadata = {
+  // Basis URL absolut untuk canonical dan og:image. Canonical sendiri dipasang
+  // per halaman (page.tsx, motion/layout.tsx): kalau di sini, /motion ikut
+  // mewarisi canonical "/".
+  metadataBase: new URL(site.url),
   title: site.title,
   description: site.description,
   openGraph: {

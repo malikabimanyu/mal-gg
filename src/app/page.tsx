@@ -1,9 +1,14 @@
+import type { Metadata } from "next";
 import { BioBlock } from "@/components/bio-block";
 import { CardGame } from "@/components/card-game";
 import { Divider } from "@/components/divider";
 import { ProfileAvatar } from "@/components/profile-avatar";
 import { ProjectList } from "@/components/project-list";
 import { Reveal } from "@/components/reveal";
+
+export const metadata: Metadata = {
+  alternates: { canonical: "/" },
+};
 
 export default function Home() {
   return (

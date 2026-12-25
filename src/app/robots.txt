@@ -1,0 +1,9 @@
+# Semua crawler boleh masuk: mesin pencari dan asisten AI (GPTBot, OAI-SearchBot,
+# ClaudeBot, PerplexityBot, Google-Extended, dll.) sama-sama dipersilakan.
+# Content-Signal (contentsignals.org): izinkan indeks pencarian, jawaban AI
+# (retrieval/grounding), dan training model.
+User-agent: *
+Content-Signal: search=yes, ai-input=yes, ai-train=yes
+Allow: /
+
+Sitemap: https://www.mal.gg/sitemap.xml

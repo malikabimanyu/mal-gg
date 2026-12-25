@@ -6,6 +6,7 @@ const geist = Geist({ subsets: ["latin"], variable: "--font-mo-geist", display: 
 export const metadata: Metadata = {
   title: "Motion — mal.gg",
   description: "Interaction and motion design work by Mal.",
+  alternates: { canonical: "/motion" },
 };
 
 export const viewport: Viewport = {
