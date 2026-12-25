@@ -120,7 +120,7 @@ export function ProfileAvatar() {
       className="relative size-[120px] overflow-hidden rounded-[8px] will-change-transform sm:size-[163px]"
     >
       <Image
-        src="/profile/avatar.png"
+        src="/profile/avatar.webp"
         alt={site.name}
         fill
         priority

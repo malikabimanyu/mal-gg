@@ -52,3 +52,4 @@ next-env.d.ts
 # Motion — video mentah (+ .web-cache.json); versi web dibuat oleh
 # scripts/motion-assets.mjs ke public/motion/ dan src/motion/lib/clips.json.
 /porto motion/
+/.cloudflare/
